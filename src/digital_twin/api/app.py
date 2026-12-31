@@ -56,7 +56,7 @@ async def protect_api(request, call_next):
     return await call_next(request)
 
 @app.get("/api/status")
-def status(): return {"name": "Digital Twin", "state": "Away/Handover" if safety.snapshot()["handover_mode"] else "Active", **safety.snapshot(), "adapter_mode": "mock" if os.getenv("MOCK_ADAPTERS", "true").lower() == "true" else "live"}
+def status(): return {"name": "Digital Twin", "state": "Away/Handover" if safety.snapshot()["handover_mode"] else "Active", **safety.snapshot(), "adapter_mode": "mock" if os.getenv("MOCK_ADAPTERS", "true").lower() == "true" else "live", "memory_mode": "local_embeddings" if semantic_memory.embedder is not None else "keyword"}
 @app.post("/api/tasks")
 def create_task(body: TaskInput):
     try: return agent.submit(body.action, body.payload)
