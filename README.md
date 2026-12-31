@@ -55,6 +55,19 @@ uvicorn digital_twin.api.app:app --reload
 
 Open `/` for the dashboard and `/docs` for the API. To keep the app fully local, leave `MOCK_ADAPTERS=true` in `.env`.
 
+### Dashboard styles
+
+The dashboard uses Tailwind CSS v4 with the official CLI. Its source styles and theme tokens are in `src/digital_twin/api/static/input.css`; the generated, minified stylesheet is served locally by FastAPI. No runtime CDN request is needed.
+
+```sh
+npm install
+npm run build:css
+# During dashboard styling work:
+npm run watch:css
+```
+
+Rebuild the CSS after changing dashboard markup, JavaScript-rendered classes, or `input.css`.
+
 ## Local access and sandbox checks
 
 Set a unique `DASHBOARD_TOKEN` in the untracked `.env` file before starting the service. The dashboard keeps this token only in the browser session and sends it as a bearer token. API requests fail closed when the token is missing or incorrect. Docker Compose binds the dashboard to `127.0.0.1` on the host.

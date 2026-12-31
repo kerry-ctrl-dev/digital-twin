@@ -1,0 +1,12 @@
+{
+  "name": "digital-twin-dashboard",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i src/digital_twin/api/static/input.css -o src/digital_twin/api/static/dashboard.css --minify",
+    "watch:css": "tailwindcss -i src/digital_twin/api/static/input.css -o src/digital_twin/api/static/dashboard.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
