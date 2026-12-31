@@ -1,4 +1,5 @@
 import os
+import secrets
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -40,6 +41,17 @@ class TransitionInput(BaseModel): status: str
 class LimitsInput(BaseModel): exposure: float = 0; daily_loss: float = 0
 class ProjectConfigInput(BaseModel): name: str; path: str
 project_paths = {name: os.getenv(f"{name.upper()}_PATH", "") for name in ("FastMess", "ResQKenya")}
+
+@app.middleware("http")
+async def protect_api(request, call_next):
+    if request.url.path.startswith("/api/"):
+        expected = os.getenv("DASHBOARD_TOKEN", "")
+        supplied = request.headers.get("authorization", "")
+        if not expected:
+            return __import__("starlette.responses", fromlist=["JSONResponse"]).JSONResponse({"detail": "DASHBOARD_TOKEN is not configured"}, status_code=503)
+        if not secrets.compare_digest(supplied, f"Bearer {expected}"):
+            return __import__("starlette.responses", fromlist=["JSONResponse"]).JSONResponse({"detail": "Authentication required"}, status_code=401)
+    return await call_next(request)
 
 @app.get("/api/status")
 def status(): return {"name": "Digital Twin", "state": "Away/Handover" if safety.snapshot()["handover_mode"] else "Active", **safety.snapshot(), "adapter_mode": "mock" if os.getenv("MOCK_ADAPTERS", "true").lower() == "true" else "live"}

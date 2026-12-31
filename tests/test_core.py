@@ -9,6 +9,7 @@ from digital_twin.adapters.calendar import MockCalendar, MockMessaging
 from digital_twin.adapters.network_audit import NetworkAuditGuard
 from digital_twin.modules.campaigns import CampaignQueue
 from digital_twin.modules.notifications import NotificationRouter
+from digital_twin.adapters.repo_runner import run_checks
 from datetime import datetime
 import pytest
 
@@ -54,3 +55,14 @@ def test_mock_calendar_and_message_classification():
     msg = MockMessaging(); item = msg.receive("a@example.test", "Assignment", "Deadline today")
     assert cal.list_events()[0]["fixed"] is True
     assert msg.classify(item["id"])["urgency"] == "urgent"
+
+def test_repo_runner_rejects_arbitrary_profiles(tmp_path):
+    with pytest.raises(ValueError): run_checks(str(tmp_path), "shell")
+
+def test_api_requires_dashboard_token(monkeypatch):
+    from fastapi.testclient import TestClient
+    monkeypatch.setenv("DASHBOARD_TOKEN", "test-token")
+    from digital_twin.api.app import app
+    client = TestClient(app)
+    assert client.get("/api/status").status_code == 401
+    assert client.get("/api/status", headers={"Authorization": "Bearer test-token"}).status_code == 200

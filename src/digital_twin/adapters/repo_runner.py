@@ -2,20 +2,24 @@ from pathlib import Path
 import subprocess
 
 
-def run_checks(repo: str, language: str):
+def run_checks(repo: str, language: str, image: str = "digital-twin:local"):
     root = Path(repo).resolve()
     if not root.is_dir():
         raise ValueError("Repository path must be an existing directory")
     if language == "python":
-        commands = [["python", "-m", "pytest"], ["python", "-m", "compileall", "-q", "."]]
+        commands = [["python", "-m", "pytest", "-q"], ["python", "-m", "compileall", "-q", "."]]
     elif language == "c":
-        commands = [["make", "test"]]
+        raise ValueError("C sandbox checks need a compiler image; this starter currently enables the Python sandbox profile only")
     else:
         raise ValueError("language must be python or c")
     results = []
     for command in commands:
         try:
-            result = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False, timeout=300)
+            docker_command = ["docker", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
+                              "--security-opt", "no-new-privileges", "--pids-limit", "128", "--memory", "1g",
+                              "--cpus", "1", "--user", "10001:10001", "--tmpfs", "/tmp:rw,noexec,nosuid,size=256m",
+                              "--mount", f"type=bind,src={root},dst=/workspace,readonly", "--workdir", "/workspace", image, *command]
+            result = subprocess.run(docker_command, capture_output=True, text=True, check=False, timeout=300)
             results.append({"command": command, "returncode": result.returncode, "stdout": result.stdout, "stderr": result.stderr})
         except FileNotFoundError as exc:
             results.append({"command": command, "returncode": 127, "stdout": "", "stderr": str(exc)})
