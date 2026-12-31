@@ -31,6 +31,7 @@ class TaskInput(BaseModel): action: str; payload: dict = {}
 class ToggleInput(BaseModel): enabled: bool
 class DecisionInput(BaseModel): approve: bool; actor: str
 class MemoryInput(BaseModel): category: str; content: str
+class MemoryUpdateInput(BaseModel): category: str; content: str
 class EventInput(BaseModel): title: str; start: str; end: str; fixed: bool = False
 class MessageInput(BaseModel): sender: str = "mock@example.test"; subject: str; body: str
 class DraftInput(BaseModel): recipient: str; subject: str; body: str
@@ -63,7 +64,27 @@ def safe_mode(body: ToggleInput):
 def handover(body: ToggleInput):
     safety.set_handover(body.enabled); audit.record("set_handover", "updated", str(body.enabled)); return safety.snapshot()
 @app.post("/api/memory")
-def add_memory(body: MemoryInput): return {"id": memory.add(body.category, body.content)}
+def add_memory(body: MemoryInput):
+    try:
+        item_id = memory.add(body.category, body.content)
+        audit.record("memory_create", "created", f"memory_id={item_id}")
+        return {"id": item_id}
+    except ValueError as exc: raise HTTPException(400, str(exc))
+@app.get("/api/memory")
+def list_memory(): return memory.list()
+@app.put("/api/memory/{item_id}")
+def update_memory(item_id: int, body: MemoryUpdateInput):
+    try:
+        result = memory.update(item_id, body.category, body.content)
+        audit.record("memory_update", "updated", f"memory_id={item_id}")
+        return result
+    except KeyError as exc: raise HTTPException(404, str(exc))
+    except ValueError as exc: raise HTTPException(400, str(exc))
+@app.delete("/api/memory/{item_id}")
+def delete_memory(item_id: int):
+    if not memory.delete(item_id): raise HTTPException(404, "Memory item not found")
+    audit.record("memory_delete", "deleted", f"memory_id={item_id}")
+    return {"id": item_id, "deleted": True}
 @app.get("/api/memory/search")
 def search_memory(q: str): return memory.retrieve(q)
 @app.get("/")

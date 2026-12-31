@@ -31,8 +31,12 @@ def test_tier_three_requires_approval(tmp_path):
 
 def test_memory_retrieval(tmp_path):
     sessions, _, _, _ = setup(tmp_path); memory = MemoryStore(sessions)
-    memory.add("project", "FastMess API uses Python")
+    item_id = memory.add("project", "FastMess API uses Python")
     assert memory.retrieve("FastMess Python")[0]["category"] == "project"
+    assert memory.update(item_id, "project decision", "FastMess uses Python")['content'] == "FastMess uses Python"
+    assert memory.list()[0]["category"] == "project decision"
+    assert memory.delete(item_id) is True
+    assert memory.delete(item_id) is False
 
 def test_network_audit_fails_closed_by_default():
     guard = NetworkAuditGuard(str(Path(__file__).parents[1] / "config" / "allowlist.yaml"))
