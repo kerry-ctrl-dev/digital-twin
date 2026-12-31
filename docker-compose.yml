@@ -7,6 +7,8 @@ services:
     environment:
       DATABASE_URL: sqlite:////app/data/digital_twin.db
       PYTHONPATH: /app/src
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
       SAFE_MODE: "true"
       MOCK_ADAPTERS: "true"
     volumes:

@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from digital_twin.memory.models import make_session_factory
 from digital_twin.memory.store import MemoryStore
+from digital_twin.memory.semantic import configured_retriever
 from digital_twin.core.audit import AuditLogger
 from digital_twin.core.policy import AutonomyPolicy, PolicyDenied
 from digital_twin.core.safety import SafetyState
@@ -23,6 +24,7 @@ safety = SafetyState(os.getenv("SAFE_MODE", "true").lower() == "true", os.getenv
 policy = AutonomyPolicy(os.getenv("POLICY_PATH", "config/autonomy_policy.yaml"))
 agent = Orchestrator(sessions, policy, audit, safety)
 memory = MemoryStore(sessions)
+semantic_memory = configured_retriever(memory)
 app = FastAPI(title="Digital Twin", version="0.1.0")
 app.mount("/static", StaticFiles(directory="src/digital_twin/api/static"), name="static")
 calendar = MockCalendar(); messaging = MockMessaging(); campaigns = CampaignQueue(); notifications = NotificationRouter()
@@ -98,7 +100,7 @@ def delete_memory(item_id: int):
     audit.record("memory_delete", "deleted", f"memory_id={item_id}")
     return {"id": item_id, "deleted": True}
 @app.get("/api/memory/search")
-def search_memory(q: str): return memory.retrieve(q)
+def search_memory(q: str): return semantic_memory.search(q)
 @app.get("/")
 def dashboard():
     from pathlib import Path

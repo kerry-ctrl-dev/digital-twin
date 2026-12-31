@@ -10,6 +10,7 @@ from digital_twin.adapters.network_audit import NetworkAuditGuard
 from digital_twin.modules.campaigns import CampaignQueue
 from digital_twin.modules.notifications import NotificationRouter
 from digital_twin.adapters.repo_runner import run_checks
+from digital_twin.memory.semantic import SemanticRetriever
 from datetime import datetime
 import pytest
 
@@ -66,3 +67,18 @@ def test_api_requires_dashboard_token(monkeypatch):
     client = TestClient(app)
     assert client.get("/api/status").status_code == 401
     assert client.get("/api/status", headers={"Authorization": "Bearer test-token"}).status_code == 200
+
+def test_semantic_retrieval_uses_local_embedding_and_falls_back(tmp_path):
+    sessions, _, _, _ = setup(tmp_path); store = MemoryStore(sessions)
+    store.add("project", "Map-based emergency dispatch")
+    store.add("coursework", "Data structures assignment")
+    class Embedder:
+        def embed(self, texts): return [[1,0],[0,1],[0.98,0.02]]
+    semantic = SemanticRetriever(store, Embedder())
+    result = semantic.search("geospatial rescue routing")
+    assert result["method"] == "local_embeddings"
+    assert result["items"][0]["category"] == "project"
+    class Broken:
+        def embed(self, texts): raise TimeoutError()
+    fallback = SemanticRetriever(store, Broken()).search("emergency dispatch")
+    assert fallback["method"] == "lexical_fallback"
