@@ -35,7 +35,7 @@ def test_memory_retrieval(tmp_path):
     item_id = memory.add("project", "FastMess API uses Python")
     assert memory.retrieve("FastMess Python")[0]["category"] == "project"
     assert memory.update(item_id, "project decision", "FastMess uses Python")['content'] == "FastMess uses Python"
-    assert memory.list()[0]["category"] == "project decision"
+    assert memory.all_items()[0]["category"] == "project decision"
     assert memory.delete(item_id) is True
     assert memory.delete(item_id) is False
 

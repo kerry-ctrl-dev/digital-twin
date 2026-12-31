@@ -83,7 +83,7 @@ def add_memory(body: MemoryInput):
         return {"id": item_id}
     except ValueError as exc: raise HTTPException(400, str(exc))
 @app.get("/api/memory")
-def list_memory(): return memory.list()
+def list_memory(): return memory.all_items()
 @app.put("/api/memory/{item_id}")
 def update_memory(item_id: int, body: MemoryUpdateInput):
     try:

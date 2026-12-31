@@ -15,7 +15,7 @@ class MemoryStore:
             session.flush()
             return item.id
 
-    def list(self, limit: int = 200) -> list[dict]:
+    def all_items(self, limit: int = 200) -> list[dict]:
         with self.sessions() as session:
             rows = session.scalars(select(MemoryItem).order_by(MemoryItem.id.desc()).limit(limit)).all()
             return [{"id": row.id, "category": row.category, "content": row.content, "created_at": row.created_at.isoformat()} for row in rows]

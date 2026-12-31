@@ -6,8 +6,10 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: sqlite:////app/data/digital_twin.db
+      PYTHONPATH: /app/src
       SAFE_MODE: "true"
       MOCK_ADAPTERS: "true"
     volumes:
       - ./data:/app/data
       - ./config:/app/config:ro
+      - ./src:/app/src:ro

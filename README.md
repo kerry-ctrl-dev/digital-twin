@@ -59,10 +59,10 @@ Open `/` for the dashboard and `/docs` for the API. To keep the app fully local,
 
 Set a unique `DASHBOARD_TOKEN` in the untracked `.env` file before starting the service. The dashboard keeps this token only in the browser session and sends it as a bearer token. API requests fail closed when the token is missing or incorrect. Docker Compose binds the dashboard to `127.0.0.1` on the host.
 
-Python repository checks run in the `digital-twin:local` container with networking disabled, a read-only repository mount, dropped Linux capabilities, resource limits, and a temporary writable `/tmp`. Build the image before using project checks:
+Python syntax checks run in the `digital-twin:local` container with networking disabled, a read-only repository mount, dropped Linux capabilities, resource limits, and a temporary writable `/tmp`. Run the pytest suite on the host with `python -m pytest -q`.
 
 ```sh
 docker compose build
 ```
 
-The runner accepts only the built-in Python check profile; it does not accept arbitrary command strings. C sandbox checks remain disabled until a compiler image can be built reliably. The Docker daemon remains a trusted host component, so do not expose it to untrusted users.
+The runner accepts only the built-in Python syntax check profile; it does not accept arbitrary command strings. C sandbox checks remain disabled until a compiler image can be built reliably. The Docker daemon remains a trusted host component, so do not expose it to untrusted users.
