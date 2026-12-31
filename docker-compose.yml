@@ -1,0 +1,12 @@
+services:
+  digital-twin:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/digital_twin.db
+      SAFE_MODE: "true"
+      MOCK_ADAPTERS: "true"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro

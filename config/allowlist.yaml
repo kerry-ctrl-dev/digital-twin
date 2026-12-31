@@ -1,0 +1,7 @@
+network_auditing:
+  enabled: false
+  authorized_targets: []
+  permitted_tools: [nmap, hydra]
+  require_target_match: true
+  log_command_and_output: true
+  report_directory: data/network-reports

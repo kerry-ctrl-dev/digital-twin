@@ -1,0 +1,11 @@
+tiers:
+  1: [read_files, summarize, draft_content, run_local_tests, run_linters, update_internal_tasks, schedule_flexible_block, audit_allowlisted_lab, write_dashboard_log]
+  2: [push_agent_branch, deploy_staging, send_preapproved_acknowledgement, shift_flexible_calendar_slot, generate_audit_report]
+  3: [push_main, merge_main, deploy_production, send_sensitive_external_message, publish_public_campaign, audit_non_allowlisted_target, execute_financial_order, modify_financial_order, delete_file, delete_database, spend_money]
+defaults:
+  unknown_action: deny
+  missing_credentials: pause_and_alert
+  adapter_error: pause_and_alert
+  low_confidence: pause_and_alert
+  safe_mode: deny_external_mutations
+  audit_every_action: true

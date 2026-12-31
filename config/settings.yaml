@@ -1,0 +1,19 @@
+app:
+  name: Digital Twin
+  timezone: Africa/Nairobi
+  safe_mode_default: true
+  handover_mode_default: false
+storage:
+  database_url_env: DATABASE_URL
+  audit_file: data/audit.jsonl
+memory:
+  backend: sqlite_keyword
+  max_context_items: 8
+adapters:
+  mock_mode_env: MOCK_ADAPTERS
+  calendar: mock
+  messaging: mock
+  civic_channels: mock
+  trading_monitor: mock_read_only
+  network_tools_enabled: false
+  google_oauth_enabled: false
